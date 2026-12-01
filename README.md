@@ -3,11 +3,11 @@
 
 ## 1. Información del equipo
 
-- Grupo:
+- Grupo: 7
 - Integrantes:
-  - 
-  - 
-  - 
+  - Josue Ayala
+  - Daniel Mena
+  - Santiago Pilamunga
   - 
 
 ## 2. Objetivo
@@ -20,7 +20,7 @@ comportamiento funcional.
 
 | Principio | Violación identificada | Solución implementada | Beneficio obtenido |
 |-----------|------------------------|-----------------------|--------------------|
-| SRP       |                        |                       |                    |
+| SRP       |OrderService contiene la lógica de generación de facturas.|Se trasladó esta responsabilidad a InvoiceGenerator.|El formato de las facturas puede cambiar sin modificar OrderService.|
 | OCP       |                        |                       |                    |
 | LSP       |                        |                       |                    |
 | ISP       |                        |                       |                    |
