@@ -32,7 +32,7 @@ public class OrderManagementTest {
                 new Order("T3", 10000, "OTHER")
             ) == 10000);
 
-        OrderService service = new OrderService();
+        OrderService service = new OrderService(new MemoryOrderRepository());
 
         check("Immediate payment",
             service.processOrder(

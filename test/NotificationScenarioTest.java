@@ -6,7 +6,7 @@ public class NotificationScenarioTest {
         System.out.println("PASS: " + name);
     }
     public static void main(String[] args) {
-        OrderService service = new OrderService();
+        OrderService service = new OrderService(new MemoryOrderRepository());
 
         Order a01 = new Order("A01", 10000, "REGULAR");
         check("A01 REGULAR immediate payment",

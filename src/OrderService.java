@@ -1,7 +1,6 @@
 public class OrderService {
 
-    private final MemoryOrderRepository repository =
-        new MemoryOrderRepository();
+    private final OrderRepository repository;
 
     private final DiscountCalculator discounts =
         new DiscountCalculator();
@@ -11,6 +10,10 @@ public class OrderService {
 
     private final InvoiceGenerator invoices =
         new InvoiceGenerator();
+
+    public OrderService(OrderRepository repository) {
+        this.repository = repository;
+    }
 
     public long processOrder(Order order, Payment payment) {
 
