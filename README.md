@@ -36,6 +36,22 @@ comportamiento funcional.
 | Generación de facturas y notificaciones | PASS |
 | Funcionamiento con un repositorio alternativo | PASS |
 
+Compilación de la aplicación y de todas las pruebas (con la carpeta `out` vacía):
+
+```sh
+mkdir out
+javac -d out -sourcepath src src/Main.java
+javac -cp out -d out -sourcepath src test/OrderManagementTest.java test/DiscountPolicyTest.java test/NotificationScenarioTest.java test/RepositorySubstitutionTest.java
+```
+
+| Clase de prueba | Contenido | Resultado esperado |
+|---|---|---|
+| OrderManagementTest | 8 pruebas originales + 8 de LSP + 5 de VIP | `Passed: 21` |
+| DiscountPolicyTest | Escenarios de OCP | `Passed: 4` |
+| NotificationScenarioTest | Escenarios de ISP | `Passed: 3` |
+| RepositorySubstitutionTest | Escenarios de DIP | `Passed: 6` |
+
+
 ### 4.1. Escenarios adicionales de OCP (descuentos)
 
 ```sh
@@ -51,6 +67,62 @@ java -cp out DiscountPolicyTest
 | VIP | 10000 | 20 % | 8000 |
 
 Al finalizar correctamente aparece `Passed: 4`.
+
+### 4.2. Escenarios adicionales de LSP y VIP (pagos)
+
+```sh
+java -cp out OrderManagementTest
+```
+
+El contrato de `Payment.pay()` devuelve el monto cobrado inmediatamente, entre cero y el total del pedido. `OrderService` utiliza ambas modalidades sin comprobaciones de tipo concreto.
+
+| Modalidad | Total del pedido | Cobro inmediato | Saldo pendiente |
+|---|---:|---:|---:|
+| CreditCardPayment | 10000 | 10000 | 0 |
+| DeferredPayment | 10000 | 0 | 10000 |
+| CreditCardPayment con VIP | 8000 | 8000 | 0 |
+| DeferredPayment con VIP | 8000 | 0 | 8000 |
+
+Para cada modalidad se verifica el cobro inmediato, el pedido almacenado, la factura y la notificación. Se conservan las 8 pruebas originales.
+
+| Categoría | Aprobadas |
+|---|---:|
+| Pruebas originales de regresión | 8 |
+| Pruebas adicionales de LSP | 8 |
+| Pruebas adicionales de VIP | 5 |
+| Total | 21 |
+
+Al finalizar correctamente aparece `Passed: 21`.
+
+### 4.3. Escenarios adicionales de ISP (confirmaciones)
+
+```sh
+java -cp out NotificationScenarioTest
+```
+
+| Pedido | Cliente | Pago | Cobro inmediato | Notificación |
+|---|---|---|---:|---|
+| A01 | REGULAR | Inmediato | 9500 | `EMAIL: Order confirmed: A01` |
+| A02 | PREMIUM | Diferido | 0 | `EMAIL: Order confirmed: A02` |
+| A03 | VIP | Inmediato | 8000 | `EMAIL: Order confirmed: A03` |
+
+Se muestran las tres facturas y las tres confirmaciones por correo. Al finalizar correctamente aparece `Passed: 3`.
+
+### 4.4. Escenarios adicionales de DIP (repositorios)
+
+```sh
+java -cp out RepositorySubstitutionTest
+```
+
+Se ejecutan los mismos escenarios con ambas implementaciones de `OrderRepository`, sin modificar `OrderService`.
+
+| Escenario | MemoryOrderRepository | ListOrderRepository |
+|---|---|---|
+| Pedido procesado | PASS | PASS |
+| Pedido almacenado y consultado | PASS | PASS |
+| Pedido inexistente devuelve null | PASS | PASS |
+
+Al finalizar correctamente aparece `Passed: 6`.
 
 ## 5. Conclusión grupal
 
