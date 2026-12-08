@@ -126,10 +126,7 @@ Al finalizar correctamente aparece `Passed: 6`.
 
 ## 5. Conclusión grupal
 
-Explica brevemente cuál fue la mejora de diseño más significativa
-del proyecto y por qué.
-
-Máximo 100 palabras.
+La mejora más significativa fue la aplicación de DIP, porque OrderService dejó de crear su almacenamiento y pasó a depender de la abstracción OrderRepository. Esto permitió sustituir MemoryOrderRepository por ListOrderRepository sin modificar la lógica de negocio y probar el procesamiento de forma aislada. Junto con OCP, que permitió agregar el descuento VIP sin cambiar el cálculo, LSP, que eliminó el tratamiento especial por tipo de pago, e ISP, que redujo las dependencias de notificación, el sistema quedó más extensible y fácil de mantener, conservando las pruebas originales.
 
 ## 6. Instrucciones de ejecución
 
