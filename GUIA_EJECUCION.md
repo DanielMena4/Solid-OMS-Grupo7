@@ -67,6 +67,8 @@ EMAIL: Order confirmed: A02
 
 Los importes se manejan en centavos enteros para evitar los problemas de representación binaria de `double`. El pedido A02 utiliza pago diferido: su total es $180, pero no se cobra inmediatamente.
 
+En la ejecución observada de `Main` después de LSP se imprimieron ambas facturas, pero no las líneas `EMAIL`. Las notificaciones de ambas modalidades se verificaron correctamente en `OrderManagementTest`, donde se llama explícitamente a `sendNotification()`. Se conserva el flujo actual de notificación sin incorporarlo a `processOrder()`.
+
 ## 4. Compilación y ejecución de pruebas de regresión
 
 Después de compilar la aplicación, compila las pruebas:
@@ -94,15 +96,66 @@ La clase `OrderManagementTest` utiliza Java puro. Cada comprobación exitosa imp
 | Stored deferred order | Pedido diferido recuperable |
 | Unknown order | Resultado nulo para un pedido inexistente |
 
-Al finalizar correctamente, aparece:
+En la versión original, al finalizar correctamente, aparecía:
 
 ```text
 Passed: 8
 ```
 
-También se imprimen las facturas y notificaciones correspondientes a los pedidos de prueba.
+En la versión actual, después de incorporar LSP y las comprobaciones de VIP, se espera `Passed: 21`, como se detalla en la sección 4.1.
+
+También se imprimen las facturas correspondientes a los pedidos de prueba y las notificaciones de los escenarios adicionales de LSP.
 
 **Importante:** las pruebas de regresión verifican el comportamiento funcional cubierto por las comprobaciones, no certifican el cumplimiento de SOLID. La calidad del diseño se evalúa mediante revisión del código y justificación técnica.
+
+### 4.1. Pruebas adicionales de LSP y VIP
+
+Después de aplicar el principio de sustitución de Liskov (LSP), `Payment.pay()` devuelve el monto cobrado inmediatamente en centavos según la modalidad de pago. `OrderService` utiliza ambas modalidades sin comprobaciones de tipos concretos. Se conservan las ocho comprobaciones originales.
+
+#### Escenarios de LSP (sin descuento)
+
+| Modalidad | Total en centavos | Cobro inmediato | Saldo pendiente |
+|---|---:|---:|---:|
+| CreditCardPayment | 10000 | 10000 | 0 |
+| DeferredPayment | 10000 | 0 | 10000 |
+
+Para cada modalidad se verifica el cobro inmediato, la recuperación del pedido almacenado, la factura y la notificación de confirmación.
+
+#### Escenarios del descuento VIP
+
+Se comprueba que se conserva el descuento VIP del 20 % incorporado durante OCP.
+
+| Modalidad | Valor original | Total con descuento | Cobro inmediato |
+|---|---:|---:|---:|
+| CreditCardPayment | 10000 | 8000 | 8000 |
+| DeferredPayment | 10000 | 8000 | 0 |
+
+Se verifica el cálculo del descuento, ambos cobros inmediatos y la recuperación de ambos pedidos.
+
+#### Compilación y ejecución
+
+Desde la raíz del proyecto, con la carpeta `out` creada:
+
+```sh
+javac -d out -sourcepath src src/Main.java
+javac -cp out -d out -sourcepath src test/OrderManagementTest.java
+java -cp out OrderManagementTest
+```
+
+#### Resultado obtenido
+
+| Categoría | Comprobaciones aprobadas |
+|---|---:|
+| Pruebas originales de regresión | 8 |
+| Pruebas adicionales de LSP | 8 |
+| Pruebas adicionales de VIP | 5 |
+| Total | 21 |
+
+```text
+Passed: 21
+```
+
+Las 21 comprobaciones fueron exitosas en la versión de LSP del Grupo 7. Estos resultados verifican los comportamientos evaluados, sin sustituir la revisión del contrato y del diseño.
 
 ## 5. Configuración inicial de Git y GitHub
 
